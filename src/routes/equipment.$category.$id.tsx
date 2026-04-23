@@ -153,6 +153,7 @@ function EquipmentDetailPage() {
   const inCart = items.some((i) => i.id === eq.id);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "regenerating" | "ready">("idle");
 
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
@@ -204,9 +205,12 @@ function EquipmentDetailPage() {
             <EquipmentGallery slots={gallerySlots} alt={eq.name} certifiedLabel={t("detail.certified")} />
             <RealPhotoUpload
               equipmentId={eq.id}
-              onUploaded={() => {
+              onUploaded={async () => {
+                setPdfStatus("regenerating");
                 setPhotoBump((n) => n + 1);
+                await fetchRuntimePhotos(eq.id);
                 setPdfRefreshKey((n) => n + 1);
+                setPdfStatus("ready");
               }}
             />
             <div className="card-glass mt-4 rounded-md border border-border bg-card/60 p-4">
@@ -310,6 +314,12 @@ function EquipmentDetailPage() {
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
               {t("detail.downloadPdf")}
             </button>
+            {pdfStatus !== "idle" && (
+              <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${pdfStatus === "ready" ? "text-success" : "text-muted-foreground"} ${fontClass}`}>
+                {pdfStatus === "ready" ? <Check className="h-3.5 w-3.5" /> : <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {pdfStatus === "ready" ? t("realPhoto.pdf.ready") : t("realPhoto.pdf.regenerating")}
+              </p>
+            )}
           </div>
         </div>
       </section>
