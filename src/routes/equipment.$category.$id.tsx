@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, ShieldCheck, BadgeCheck, MapPin, Calendar, Plus, Check, FileDown, Loader2, Clock3 } from "lucide-react";
 import { Layout } from "@/components/atdb/Layout";
@@ -154,6 +154,16 @@ function EquipmentDetailPage() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
   const [pdfStatus, setPdfStatus] = useState<"idle" | "regenerating" | "ready">("idle");
+  const [highlightPdfArea, setHighlightPdfArea] = useState(false);
+  const pdfAreaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (pdfStatus !== "ready") return;
+    pdfAreaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setHighlightPdfArea(true);
+    const timeout = window.setTimeout(() => setHighlightPdfArea(false), 2400);
+    return () => window.clearTimeout(timeout);
+  }, [pdfStatus, pdfRefreshKey]);
 
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
@@ -304,22 +314,29 @@ function EquipmentDetailPage() {
             >
               {COMPANY.email}
             </ContactChannelButton>
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={pdfBusy}
-              data-pdf-refresh-key={pdfRefreshKey}
-              className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-iron/30 bg-card px-7 py-3.5 text-sm font-semibold uppercase tracking-wider text-iron transition-colors hover:border-iron hover:bg-iron hover:text-white disabled:opacity-60 ${fontClass}`}
+            <div
+              ref={pdfAreaRef}
+              className={`mt-3 rounded-md transition-all duration-500 ${
+                highlightPdfArea ? "bg-success/10 p-2 shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_22%,transparent)]" : "p-0"
+              }`}
             >
-              {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
-              {t("detail.downloadPdf")}
-            </button>
-            {pdfStatus !== "idle" && (
-              <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${pdfStatus === "ready" ? "text-success" : "text-muted-foreground"} ${fontClass}`}>
-                {pdfStatus === "ready" ? <Check className="h-3.5 w-3.5" /> : <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {pdfStatus === "ready" ? t("realPhoto.pdf.ready") : t("realPhoto.pdf.regenerating")}
-              </p>
-            )}
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={pdfBusy}
+                data-pdf-refresh-key={pdfRefreshKey}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-iron/30 bg-card px-7 py-3.5 text-sm font-semibold uppercase tracking-wider text-iron transition-colors hover:border-iron hover:bg-iron hover:text-white disabled:opacity-60 ${fontClass}`}
+              >
+                {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                {t("detail.downloadPdf")}
+              </button>
+              {pdfStatus !== "idle" && (
+                <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${pdfStatus === "ready" ? "text-success" : "text-muted-foreground"} ${fontClass}`}>
+                  {pdfStatus === "ready" ? <Check className="h-3.5 w-3.5" /> : <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {pdfStatus === "ready" ? t("realPhoto.pdf.ready") : t("realPhoto.pdf.regenerating")}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </section>
