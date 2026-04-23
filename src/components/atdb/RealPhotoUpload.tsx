@@ -34,6 +34,7 @@ type Status =
   | { state: "idle" }
   | { state: "preview" }
   | { state: "processing" }
+  | { state: "processed" }
   | { state: "uploading" }
   | { state: "success"; url: string }
   | { state: "error"; message: string };
@@ -108,11 +109,13 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
   const [preview, setPreview] = useState<PreviewFile | null>(null);
   const [cropPadding, setCropPadding] = useState(4);
   const [neutrality, setNeutrality] = useState(35);
+  const [processed, setProcessed] = useState<{ blob: Blob; url: string } | null>(null);
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview.url);
-  }, [preview]);
+    if (processed) URL.revokeObjectURL(processed.url);
+  }, [preview, processed]);
 
   const previewFrameStyle = useMemo(
     () => ({
@@ -143,6 +146,8 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
         return;
       }
       if (preview) URL.revokeObjectURL(preview.url);
+      if (processed) URL.revokeObjectURL(processed.url);
+      setProcessed(null);
       setPreview(nextPreview);
       setStatus({ state: "preview" });
     } catch (err) {
@@ -150,7 +155,7 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
     }
   };
 
-  const applyCleanupAndUpload = async () => {
+  const applyCleanup = async () => {
     if (!preview) return;
     setStatus({ state: "processing" });
 
@@ -160,13 +165,24 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
         setStatus({ state: "error", message: "Cleaned image is larger than 8 MB. Reduce image size and try again." });
         return;
       }
+      if (processed) URL.revokeObjectURL(processed.url);
+      setProcessed({ blob: cleaned, url: URL.createObjectURL(cleaned) });
+      setStatus({ state: "processed" });
+    } catch (err) {
+      setStatus({ state: "error", message: err instanceof Error ? err.message : "Cleanup failed" });
+    }
+  };
 
+  const saveProcessedPhoto = async () => {
+    if (!processed || !preview) return;
+
+    try {
       setStatus({ state: "uploading" });
       const path = `${equipmentId.toUpperCase()}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`;
 
       const { error: uploadErr } = await supabase.storage
         .from("equipment-real-photos")
-        .upload(path, cleaned, { contentType: "image/jpeg", cacheControl: "31536000" });
+        .upload(path, processed.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
       if (uploadErr) throw uploadErr;
 
       const { data: pub } = supabase.storage.from("equipment-real-photos").getPublicUrl(path);
@@ -183,7 +199,9 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
       setStatus({ state: "success", url: publicUrl });
       await onUploaded(publicUrl);
       URL.revokeObjectURL(preview.url);
+      URL.revokeObjectURL(processed.url);
       setPreview(null);
+      setProcessed(null);
     } catch (err) {
       setStatus({ state: "error", message: err instanceof Error ? err.message : "Upload failed" });
     }
@@ -232,8 +250,8 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
 
           {preview && (
             <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="overflow-hidden rounded-sm border border-border bg-muted" style={previewFrameStyle}>
-                <img src={preview.url} alt="" className="aspect-[4/3] h-full w-full rounded-[2px] object-cover" />
+              <div className="overflow-hidden rounded-sm border border-border bg-muted" style={processed ? undefined : previewFrameStyle}>
+                <img src={processed?.url ?? preview.url} alt="" className="aspect-[4/3] h-full w-full rounded-[2px] object-cover" />
               </div>
               <div className="space-y-4 rounded-sm border border-border bg-background/70 p-3">
                 <div className="flex items-center gap-2 text-iron">
@@ -256,12 +274,21 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
                 </label>
                 <button
                   type="button"
-                  onClick={applyCleanupAndUpload}
+                  onClick={applyCleanup}
                   disabled={busy}
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-iron bg-iron px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-iron-deep disabled:opacity-60 ${fontClass}`}
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-safety bg-safety/5 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-safety transition-colors hover:bg-safety hover:text-white disabled:opacity-60 ${fontClass}`}
                 >
                   {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crop className="h-3.5 w-3.5" />}
-                  {status.state === "processing" ? t("realPhoto.cleanup.processing") : status.state === "uploading" ? t("realPhoto.upload.uploading") : t("realPhoto.cleanup.apply")}
+                  {status.state === "processing" ? t("realPhoto.cleanup.processing") : t("realPhoto.cleanup.apply")}
+                </button>
+                <button
+                  type="button"
+                  onClick={saveProcessedPhoto}
+                  disabled={busy || !processed}
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-iron bg-iron px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-iron-deep disabled:opacity-40 ${fontClass}`}
+                >
+                  {status.state === "uploading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  {status.state === "uploading" ? t("realPhoto.upload.uploading") : t("realPhoto.cleanup.save")}
                 </button>
               </div>
             </div>
@@ -283,6 +310,12 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
             <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground ${fontClass}`}>
               <Upload className="h-3.5 w-3.5" />
               {t("realPhoto.cleanup.previewReady")}
+            </p>
+          )}
+          {status.state === "processed" && (
+            <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-success ${fontClass}`}>
+              <Check className="h-3.5 w-3.5" />
+              {t("realPhoto.cleanup.processedReady")}
             </p>
           )}
         </div>
