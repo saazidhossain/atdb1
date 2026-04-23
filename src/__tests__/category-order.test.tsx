@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type React from "react";
 import { CATEGORIES, getOrderedCategories } from "@/lib/atdb-data";
 import { I18nProvider } from "@/lib/i18n";
@@ -9,7 +9,7 @@ import { EquipmentIndex } from "@/routes/equipment.index";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: unknown) => config,
-  Link: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
+  Link: ({ children, to, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) => <a href={to} {...props}>{children}</a>,
 }));
 
 vi.mock("framer-motion", async () => {
@@ -18,6 +18,20 @@ vi.mock("framer-motion", async () => {
     useScroll: () => ({ scrollY: 0 }),
     useTransform: () => undefined,
   };
+});
+
+beforeAll(() => {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
 });
 
 function renderWithProviders(ui: React.ReactElement) {
