@@ -155,7 +155,7 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
     }
   };
 
-  const applyCleanupAndUpload = async () => {
+  const applyCleanup = async () => {
     if (!preview) return;
     setStatus({ state: "processing" });
 
@@ -165,13 +165,24 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
         setStatus({ state: "error", message: "Cleaned image is larger than 8 MB. Reduce image size and try again." });
         return;
       }
+      if (processed) URL.revokeObjectURL(processed.url);
+      setProcessed({ blob: cleaned, url: URL.createObjectURL(cleaned) });
+      setStatus({ state: "processed" });
+    } catch (err) {
+      setStatus({ state: "error", message: err instanceof Error ? err.message : "Cleanup failed" });
+    }
+  };
 
+  const saveProcessedPhoto = async () => {
+    if (!processed || !preview) return;
+
+    try {
       setStatus({ state: "uploading" });
       const path = `${equipmentId.toUpperCase()}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`;
 
       const { error: uploadErr } = await supabase.storage
         .from("equipment-real-photos")
-        .upload(path, cleaned, { contentType: "image/jpeg", cacheControl: "31536000" });
+        .upload(path, processed.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
       if (uploadErr) throw uploadErr;
 
       const { data: pub } = supabase.storage.from("equipment-real-photos").getPublicUrl(path);
@@ -188,7 +199,9 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
       setStatus({ state: "success", url: publicUrl });
       await onUploaded(publicUrl);
       URL.revokeObjectURL(preview.url);
+      URL.revokeObjectURL(processed.url);
       setPreview(null);
+      setProcessed(null);
     } catch (err) {
       setStatus({ state: "error", message: err instanceof Error ? err.message : "Upload failed" });
     }
