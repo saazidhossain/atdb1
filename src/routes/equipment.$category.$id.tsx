@@ -151,6 +151,7 @@ function EquipmentDetailPage() {
   const { add, items } = useCart();
   const inCart = items.some((i) => i.id === eq.id);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
 
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
@@ -202,7 +203,10 @@ function EquipmentDetailPage() {
             <EquipmentGallery slots={gallerySlots} alt={eq.name} certifiedLabel={t("detail.certified")} />
             <RealPhotoUpload
               equipmentId={eq.id}
-              onUploaded={() => setPhotoBump((n) => n + 1)}
+              onUploaded={() => {
+                setPhotoBump((n) => n + 1);
+                setPdfRefreshKey((n) => n + 1);
+              }}
             />
           </div>
 
@@ -265,6 +269,7 @@ function EquipmentDetailPage() {
               type="button"
               onClick={handleDownloadPdf}
               disabled={pdfBusy}
+              data-pdf-refresh-key={pdfRefreshKey}
               className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-iron/30 bg-card px-7 py-3.5 text-sm font-semibold uppercase tracking-wider text-iron transition-colors hover:border-iron hover:bg-iron hover:text-white disabled:opacity-60 ${fontClass}`}
             >
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
