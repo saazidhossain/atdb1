@@ -520,12 +520,18 @@ export const TRANSLATIONS: Dict = {
   // ─── Real photo upload widget ──────────────────────────────────
   "realPhoto.upload.title": { en: "Upload a real photo", bn: "আসল ছবি আপলোড করুন" },
   "realPhoto.upload.help": {
-    en: "Add a current-condition photo of this exact unit. It instantly appears in the gallery and the downloadable spec sheet. JPG, PNG or WebP, max 8 MB.",
-    bn: "এই ইউনিটের বর্তমান অবস্থার একটি ছবি যোগ করুন। সঙ্গে সঙ্গে গ্যালারি ও ডাউনলোডযোগ্য স্পেক শিটে দেখা যাবে। JPG, PNG বা WebP, সর্বোচ্চ ৮ MB।",
+    en: "Add a current-condition photo of this exact unit. JPG, PNG or WebP, 4:3 ratio, 1200×900–6000×4500px, max 8 MB.",
+    bn: "এই ইউনিটের বর্তমান অবস্থার ছবি যোগ করুন। JPG, PNG বা WebP, ৪:৩ রেশিও, ১২০০×৯০০–৬০০০×৪৫০০px, সর্বোচ্চ ৮ MB।",
   },
   "realPhoto.upload.cta": { en: "Choose photo", bn: "ছবি বাছুন" },
   "realPhoto.upload.uploading": { en: "Uploading…", bn: "আপলোড হচ্ছে…" },
   "realPhoto.upload.success": { en: "Added to gallery & PDF", bn: "গ্যালারি ও PDF-এ যোগ হয়েছে" },
+  "realPhoto.cleanup.title": { en: "Preview cleanup", bn: "ক্লিনআপ প্রিভিউ" },
+  "realPhoto.cleanup.crop": { en: "Crop padding", bn: "ক্রপ প্যাডিং" },
+  "realPhoto.cleanup.neutral": { en: "Background neutrality", bn: "ব্যাকগ্রাউন্ড নিউট্রালিটি" },
+  "realPhoto.cleanup.apply": { en: "Apply cleanup & save", bn: "ক্লিনআপ করে সেভ করুন" },
+  "realPhoto.cleanup.processing": { en: "Applying cleanup…", bn: "ক্লিনআপ হচ্ছে…" },
+  "realPhoto.cleanup.previewReady": { en: "Preview ready — adjust before saving", bn: "প্রিভিউ প্রস্তুত — সেভের আগে ঠিক করুন" },
 };
 
 interface I18nCtx {

@@ -102,7 +102,7 @@ export function EquipmentGallery({ slots, alt, certifiedLabel }: Props) {
           hidden: {},
           visible: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
         }}
-        className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5"
+        className="mt-3 grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-6"
       >
         {slots.map((slot, i) => (
           <motion.div
@@ -117,7 +117,7 @@ export function EquipmentGallery({ slots, alt, certifiedLabel }: Props) {
               onClick={() => setActive(i)}
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className={`relative block aspect-[4/3] w-full overflow-hidden rounded-sm border-2 transition-colors ${
+              className={`relative block aspect-square w-full overflow-hidden rounded-sm border-2 bg-muted transition-colors sm:aspect-[4/3] ${
                 active === i
                   ? "border-safety shadow-[0_0_0_3px_color-mix(in_oklab,var(--safety)_20%,transparent)]"
                   : "border-transparent hover:border-iron/30"
@@ -128,7 +128,7 @@ export function EquipmentGallery({ slots, alt, certifiedLabel }: Props) {
               <img src={slot.src} alt="" loading="lazy" className="h-full w-full object-cover" />
             </motion.button>
             <p
-              className={`mt-1.5 truncate text-center text-[10px] font-semibold uppercase tracking-[0.12em] ${
+              className={`mt-1.5 line-clamp-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em] ${
                 active === i ? "text-safety" : "text-muted-foreground"
               }`}
             >
@@ -263,7 +263,7 @@ function Lightbox({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[100] flex flex-col bg-iron-deep/95 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex flex-col bg-iron-deep/95 backdrop-blur-md supports-[height:100dvh]:h-[100dvh]"
       role="dialog"
       aria-modal="true"
       aria-label={alt}
@@ -273,9 +273,9 @@ function Lightbox({
       }}
     >
       {/* Top bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2.5 text-white sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-sm font-semibold uppercase tracking-wider">{alt}</p>
+          <p className="truncate font-display text-xs font-semibold uppercase tracking-wider sm:text-sm">{alt}</p>
           <p className="text-[11px] text-white/60">
             {t(slots[index].captionKey)} · {index + 1} / {slots.length}
           </p>
@@ -284,7 +284,7 @@ function Lightbox({
           type="button"
           onClick={() => onClose(index)}
           aria-label={t("gallery.lightbox.close")}
-          className="grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:bg-white/15"
+          className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:bg-white/15 sm:h-10 sm:w-10"
         >
           <X className="h-5 w-5" />
         </button>
@@ -315,7 +315,7 @@ function Lightbox({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             draggable={false}
-            className="absolute inset-0 m-auto h-full w-full object-contain"
+            className="absolute inset-0 m-auto h-full w-full object-contain px-2 py-3 sm:px-6 sm:py-6"
             style={{
               transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
               transformOrigin: "center center",
@@ -348,14 +348,14 @@ function Lightbox({
 
         {/* Mobile zoom hint */}
         {zoom === 1 && (
-          <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80 backdrop-blur-md md:hidden">
+          <p className="pointer-events-none absolute bottom-3 left-3 right-3 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80 backdrop-blur-md md:hidden">
             {t("gallery.lightbox.zoom")}
           </p>
         )}
       </div>
 
       {/* Thumbnail strip */}
-      <div className="flex gap-2 overflow-x-auto border-t border-white/10 bg-iron-deep/60 px-4 py-3">
+      <div className="grid max-h-[30dvh] grid-cols-4 gap-2 overflow-y-auto border-t border-white/10 bg-iron-deep/60 px-3 py-3 min-[420px]:grid-cols-5 sm:flex sm:max-h-none sm:overflow-x-auto sm:overflow-y-hidden sm:px-4">
         {slots.map((slot, i) => (
           <button
             key={slot.src + i}
@@ -366,7 +366,7 @@ function Lightbox({
               setPan({ x: 0, y: 0 });
             }}
             aria-current={index === i}
-            className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-sm border-2 transition-colors ${
+            className={`relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-sm border-2 transition-colors sm:h-14 sm:w-20 ${
               index === i ? "border-safety" : "border-white/20 hover:border-white/40"
             }`}
           >
