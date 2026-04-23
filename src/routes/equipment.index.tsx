@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Layout } from "@/components/atdb/Layout";
-import { CATEGORIES, FLEET } from "@/lib/atdb-data";
+import { CATEGORIES, CATEGORY_ORDER, FLEET } from "@/lib/atdb-data";
 import { useI18n, useFontClass } from "@/lib/i18n";
 import equipmentOg from "@/assets/eq-crane-liebherr.webp";
 
@@ -58,7 +58,8 @@ function EquipmentIndex() {
           variants={categoryGridVariants}
           className="container-page grid gap-8 md:grid-cols-2"
         >
-          {Object.values(CATEGORIES).map((c) => {
+          {CATEGORY_ORDER.map((slug) => {
+            const c = CATEGORIES[slug];
             const count = FLEET.filter((f) => f.category === c.slug).length;
             const tx = t as unknown as (k: string) => string;
             const labelKey = `cat.${c.slug}.label`;
