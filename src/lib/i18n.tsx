@@ -532,6 +532,9 @@ export const TRANSLATIONS: Dict = {
   "realPhoto.cleanup.apply": { en: "Apply cleanup & save", bn: "ক্লিনআপ করে সেভ করুন" },
   "realPhoto.cleanup.processing": { en: "Applying cleanup…", bn: "ক্লিনআপ হচ্ছে…" },
   "realPhoto.cleanup.previewReady": { en: "Preview ready — adjust before saving", bn: "প্রিভিউ প্রস্তুত — সেভের আগে ঠিক করুন" },
+  "realPhoto.history.title": { en: "Runtime upload history", bn: "রানটাইম আপলোড হিস্ট্রি" },
+  "realPhoto.history.empty": { en: "No runtime uploads yet", bn: "এখনও কোনো রানটাইম আপলোড নেই" },
+  "realPhoto.history.saved": { en: "Saved", bn: "সেভ হয়েছে" },
 };
 
 interface I18nCtx {

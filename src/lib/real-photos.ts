@@ -93,6 +93,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type RuntimePhoto = { url: string; sort: number; createdAt: string };
+export type RuntimePhotoHistoryItem = {
+  id: string;
+  filename: string;
+  storagePath: string;
+  createdAt: string;
+  status: "saved";
+};
 
 export async function fetchRuntimePhotos(equipmentId: string): Promise<string[]> {
   const { data, error } = await supabase
@@ -103,6 +110,23 @@ export async function fetchRuntimePhotos(equipmentId: string): Promise<string[]>
     .order("created_at", { ascending: true });
   if (error || !data) return [];
   return data.map((r) => r.public_url);
+}
+
+export async function fetchRuntimePhotoHistory(equipmentId: string): Promise<RuntimePhotoHistoryItem[]> {
+  const { data, error } = await supabase
+    .from("real_photos")
+    .select("id, storage_path, created_at, sort_index")
+    .eq("equipment_id", equipmentId.toUpperCase())
+    .order("sort_index", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error || !data) return [];
+  return data.map((r) => ({
+    id: r.id,
+    filename: r.storage_path.split("/").pop() ?? r.storage_path,
+    storagePath: r.storage_path,
+    createdAt: r.created_at,
+    status: "saved",
+  }));
 }
 
 /**
@@ -124,4 +148,18 @@ export function useAllRealPhotos(equipmentId: string, bumpKey: number = 0): stri
   // De-duplicate by URL while preserving order (build-time first, then uploads).
   const seen = new Set<string>();
   return [...buildTime, ...runtime].filter((u) => (seen.has(u) ? false : (seen.add(u), true)));
+}
+
+export function useRuntimePhotoHistory(equipmentId: string, bumpKey: number = 0): RuntimePhotoHistoryItem[] {
+  const [history, setHistory] = useState<RuntimePhotoHistoryItem[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchRuntimePhotoHistory(equipmentId).then((items) => {
+      if (alive) setHistory(items);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [equipmentId, bumpKey]);
+  return history;
 }
