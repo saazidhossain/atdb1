@@ -34,6 +34,7 @@ type Status =
   | { state: "idle" }
   | { state: "preview" }
   | { state: "processing" }
+  | { state: "processed" }
   | { state: "uploading" }
   | { state: "success"; url: string }
   | { state: "error"; message: string };
@@ -108,11 +109,13 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
   const [preview, setPreview] = useState<PreviewFile | null>(null);
   const [cropPadding, setCropPadding] = useState(4);
   const [neutrality, setNeutrality] = useState(35);
+  const [processed, setProcessed] = useState<{ blob: Blob; url: string } | null>(null);
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview.url);
-  }, [preview]);
+    if (processed) URL.revokeObjectURL(processed.url);
+  }, [preview, processed]);
 
   const previewFrameStyle = useMemo(
     () => ({
@@ -143,6 +146,8 @@ export function RealPhotoUpload({ equipmentId, onUploaded }: Props) {
         return;
       }
       if (preview) URL.revokeObjectURL(preview.url);
+      if (processed) URL.revokeObjectURL(processed.url);
+      setProcessed(null);
       setPreview(nextPreview);
       setStatus({ state: "preview" });
     } catch (err) {
