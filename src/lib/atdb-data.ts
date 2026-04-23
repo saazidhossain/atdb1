@@ -159,6 +159,21 @@ export const CATEGORIES: Record<
 
 export const CATEGORY_ORDER: EquipmentCategory[] = ["rollers", "cranes", "excavators", "loaders", "support"];
 
+export function getOrderedCategories<T extends { slug: string }>(
+  categories: Record<string, T>,
+  preferredOrder: readonly string[] = CATEGORY_ORDER,
+): T[] {
+  const orderRank = new Map(preferredOrder.map((slug, index) => [slug, index]));
+  const fallbackRank = preferredOrder.length;
+
+  return Object.values(categories).sort((a, b) => {
+    const rankA = orderRank.get(a.slug) ?? fallbackRank;
+    const rankB = orderRank.get(b.slug) ?? fallbackRank;
+    if (rankA !== rankB) return rankA - rankB;
+    return a.slug.localeCompare(b.slug);
+  });
+}
+
 /** Locale-aware category label. Returns Bengali for `bn`, English otherwise. */
 export function getCategoryLabel(cat: EquipmentCategory, lang: "en" | "bn" = "en"): string {
   const c = CATEGORIES[cat];
