@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, ShieldCheck, BadgeCheck, MapPin, Calendar, Plus, Check, FileDown, Loader2 } from "lucide-react";
+import { ChevronRight, ShieldCheck, BadgeCheck, MapPin, Calendar, Plus, Check, FileDown, Loader2, Clock3 } from "lucide-react";
 import { Layout } from "@/components/atdb/Layout";
 import { EquipmentCard, equipmentGridVariants } from "@/components/atdb/EquipmentCard";
 import { SpecGroupsAccordion } from "@/components/atdb/SpecGroups";
@@ -21,7 +21,7 @@ import {
 import { useI18n, useFontClass } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { generateSpecSheet } from "@/lib/spec-sheet";
-import { useAllRealPhotos, fetchRuntimePhotos } from "@/lib/real-photos";
+import { useAllRealPhotos, fetchRuntimePhotos, useRuntimePhotoHistory } from "@/lib/real-photos";
 import { RealPhotoUpload } from "@/components/atdb/RealPhotoUpload";
 import detailHero from "@/assets/eq-detail-crane.webp";
 import detailCabin from "@/assets/eq-detail-cabin.webp";
@@ -130,6 +130,7 @@ function EquipmentDetailPage() {
   const thirdCaption: GallerySlot["captionKey"] = eq.category === "cranes" ? "gallery.cap.cabin" : "gallery.cap.site";
   const [photoBump, setPhotoBump] = useState(0);
   const realPhotos = useAllRealPhotos(eq.id, photoBump);
+  const uploadHistory = useRuntimePhotoHistory(eq.id, photoBump);
   const realSlots: GallerySlot[] = realPhotos.map((src) => ({ src, captionKey: "gallery.cap.real" }));
 
   const baseSlots: GallerySlot[] = eq.gallery && eq.gallery.length >= 3
@@ -208,6 +209,40 @@ function EquipmentDetailPage() {
                 setPdfRefreshKey((n) => n + 1);
               }}
             />
+            <div className="card-glass mt-4 rounded-md border border-border bg-card/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Clock3 className="h-4 w-4 text-safety" />
+                  <p className={`font-display text-[11px] font-bold uppercase tracking-[0.16em] text-iron ${fontClass}`}>
+                    {t("realPhoto.history.title")}
+                  </p>
+                </div>
+                <span className={`text-[11px] font-semibold text-muted-foreground ${fontClass}`}>{uploadHistory.length}</span>
+              </div>
+              {uploadHistory.length === 0 ? (
+                <p className={`mt-3 text-xs text-muted-foreground ${fontClass}`}>{t("realPhoto.history.empty")}</p>
+              ) : (
+                <div className="mt-3 divide-y divide-border overflow-hidden rounded-sm border border-border bg-background/70">
+                  {uploadHistory.map((item) => (
+                    <div key={item.id} className="grid gap-1 px-3 py-2.5 sm:grid-cols-[1fr_auto] sm:items-center">
+                      <div className="min-w-0">
+                        <p className={`truncate text-xs font-semibold text-iron ${fontClass}`}>{item.filename}</p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(new Date(item.createdAt))}
+                        </p>
+                      </div>
+                      <span className={`inline-flex w-fit items-center gap-1 rounded-sm border border-success/30 bg-success/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-success ${fontClass}`}>
+                        <Check className="h-3 w-3" />
+                        {t("realPhoto.history.saved")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Info */}
