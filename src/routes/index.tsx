@@ -6,11 +6,11 @@ import { Layout } from "@/components/atdb/Layout";
 import { EquipmentCard } from "@/components/atdb/EquipmentCard";
 import { WhatsappButton } from "@/components/atdb/WhatsappButton";
 import {
-  CATEGORY_ORDER,
   CATEGORIES,
   COMPANY,
   FEATURED,
   buildWhatsappGenericLink,
+  getOrderedCategories,
   type EquipmentCategory,
 } from "@/lib/atdb-data";
 import { PROJECTS as ALL_PROJECTS, type ProjectCategoryKey } from "@/lib/projects-data";
@@ -53,7 +53,7 @@ const CAT_KEYS: Record<EquipmentCategory, { label: string; tagline: string }> = 
   support: { label: "cat.support.label", tagline: "cat.support.tagline" },
 };
 
-function Index() {
+export function Index() {
   const { t, lang } = useI18n();
   const fontClass = useFontClass();
   const fontClassEyebrow = useFontClass({ eyebrow: true });
@@ -203,9 +203,8 @@ function Index() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {CATEGORY_ORDER.map((slug) => {
-              const c = CATEGORIES[slug];
+          <div data-testid="home-category-grid" className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {getOrderedCategories(CATEGORIES).map((c) => {
               const keys = CAT_KEYS[c.slug];
               return (
                 <Link key={c.slug} to="/equipment/$category" params={{ category: c.slug }}

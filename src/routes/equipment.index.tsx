@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Layout } from "@/components/atdb/Layout";
-import { CATEGORIES, CATEGORY_ORDER, FLEET } from "@/lib/atdb-data";
+import { CATEGORIES, FLEET, getOrderedCategories } from "@/lib/atdb-data";
 import { useI18n, useFontClass } from "@/lib/i18n";
 import equipmentOg from "@/assets/eq-crane-liebherr.webp";
 
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/equipment/")({
   component: EquipmentIndex,
 });
 
-function EquipmentIndex() {
+export function EquipmentIndex() {
   const { t, lang } = useI18n();
   const fontClass = useFontClass();
   const fontClassEyebrow = useFontClass({ eyebrow: true });
@@ -56,10 +56,10 @@ function EquipmentIndex() {
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
           variants={categoryGridVariants}
+          data-testid="equipment-category-grid"
           className="container-page grid gap-8 md:grid-cols-2"
         >
-          {CATEGORY_ORDER.map((slug) => {
-            const c = CATEGORIES[slug];
+          {getOrderedCategories(CATEGORIES).map((c) => {
             const count = FLEET.filter((f) => f.category === c.slug).length;
             const tx = t as unknown as (k: string) => string;
             const labelKey = `cat.${c.slug}.label`;
