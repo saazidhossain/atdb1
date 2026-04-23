@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type React from "react";
 import { CATEGORIES, getOrderedCategories } from "@/lib/atdb-data";
 import { I18nProvider } from "@/lib/i18n";
 import { CartProvider } from "@/lib/cart";
@@ -12,7 +13,6 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("framer-motion", async () => {
-  const React = await import("react");
   return {
     motion: new Proxy({}, { get: () => ({ children, ...props }: React.HTMLAttributes<HTMLElement>) => <div {...props}>{children}</div> }),
     useScroll: () => ({ scrollY: 0 }),
