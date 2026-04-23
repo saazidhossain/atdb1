@@ -32,7 +32,7 @@ export const Route = createFileRoute("/equipment/")({
   component: EquipmentIndex,
 });
 
-function EquipmentIndex() {
+export function EquipmentIndex() {
   const { t, lang } = useI18n();
   const fontClass = useFontClass();
   const fontClassEyebrow = useFontClass({ eyebrow: true });

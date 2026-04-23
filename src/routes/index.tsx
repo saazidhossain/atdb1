@@ -53,7 +53,7 @@ const CAT_KEYS: Record<EquipmentCategory, { label: string; tagline: string }> = 
   support: { label: "cat.support.label", tagline: "cat.support.tagline" },
 };
 
-function Index() {
+export function Index() {
   const { t, lang } = useI18n();
   const fontClass = useFontClass();
   const fontClassEyebrow = useFontClass({ eyebrow: true });
