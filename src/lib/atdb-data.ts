@@ -120,19 +120,19 @@ export const CATEGORIES: Record<
   EquipmentCategory,
   { slug: EquipmentCategory; label: string; label_bn: string; tagline: string; image: string }
 > = {
-  cranes: {
-    slug: "cranes",
-    label: "Mobile Cranes",
-    label_bn: "ক্রেন বহর",
-    tagline: "7 units · 10T to 120T · Liebherr & Kato",
-    image: imgLiebherr1120,
-  },
   rollers: {
     slug: "rollers",
     label: "Road Rollers",
     label_bn: "রোড রোলার",
     tagline: "9 units · 1T to 12T · Sakai, Dynapac, Bomag",
     image: imgSakai900,
+  },
+  cranes: {
+    slug: "cranes",
+    label: "Mobile Cranes",
+    label_bn: "ক্রেন বহর",
+    tagline: "7 units · 10T to 120T · Liebherr & Kato",
+    image: imgLiebherr1120,
   },
   excavators: {
     slug: "excavators",
@@ -156,6 +156,8 @@ export const CATEGORIES: Record<
     image: imgSupport,
   },
 };
+
+export const CATEGORY_ORDER: EquipmentCategory[] = ["rollers", "cranes", "excavators", "loaders", "support"];
 
 /** Locale-aware category label. Returns Bengali for `bn`, English otherwise. */
 export function getCategoryLabel(cat: EquipmentCategory, lang: "en" | "bn" = "en"): string {
