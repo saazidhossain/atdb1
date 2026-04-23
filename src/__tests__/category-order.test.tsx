@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { CATEGORIES, getOrderedCategories } from "@/lib/atdb-data";
 import { I18nProvider } from "@/lib/i18n";
 import { CartProvider } from "@/lib/cart";
-import { Index } from "./index";
-import { EquipmentIndex } from "./equipment.index";
+import { Index } from "@/routes/index";
+import { EquipmentIndex } from "@/routes/equipment.index";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: unknown) => config,
